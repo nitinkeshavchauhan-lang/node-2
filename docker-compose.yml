@@ -1,0 +1,11 @@
+services:
+  django:
+    build:
+      context: .
+      dockerfile: ./compose/local/django/Dockerfile
+
+    image: study_on_campus_local
+    env_file:
+      - ./.envs/.local
+    ports:
+      - "0.0.0.0:8080:8080"

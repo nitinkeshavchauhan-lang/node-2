@@ -1,0 +1,59 @@
+<div id="student-table-{{ slotbook_entry.id }}">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th>Department</th>
+        <th>Program</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for reg in slotbook_entry.students_page_obj %}
+        <tr>
+          <td>{{ reg.student.roll_no }}</td>
+          <td>{{ reg.student.first_name }}</td>
+          <td>{{ reg.student.roll_no.student_roll_no_academic_details.department.department_name }}</td>
+          <td>{{ reg.student.roll_no.student_roll_no_academic_details.program.program_name }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <nav aria-label="Student pagination">
+    <ul class="pagination justify-content-center student-pagination"
+        data-entry-id="{{ slotbook_entry.id }}"
+        data-period-id="{{ slotbook_entry.slot_book.period.id }}">
+      {% if slotbook_entry.students_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link"
+             href="?student_page={{ slotbook_entry.students_page_obj.previous_page_number }}">Previous</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Previous</span>
+        </li>
+      {% endif %}
+      {% for num in slotbook_entry.students_page_obj.paginator.page_range %}
+        {% if slotbook_entry.students_page_obj.number == num %}
+          <li class="page-item active">
+            <span class="page-link">{{ num }}</span>
+          </li>
+        {% else %}
+          <li class="page-item">
+            <a class="page-link" href="?student_page={{ num }}">{{ num }}</a>
+          </li>
+        {% endif %}
+      {% endfor %}
+      {% if slotbook_entry.students_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link"
+             href="?student_page={{ slotbook_entry.students_page_obj.next_page_number }}">Next</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link">Next</span>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+</div>

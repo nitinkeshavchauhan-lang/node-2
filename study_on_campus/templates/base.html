@@ -1,0 +1,190 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="description" content="IIT Madras Portal - Bootstrap Version" />
+    <meta name="keywords" content="IIT Madras, Bootstrap" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IIT Madras Portal</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+          rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          rel="stylesheet" />
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="background"></div>
+    <div class="main-container d-flex">
+      <!-- Sidebar -->
+      <div class="sidebar d-flex flex-column">
+        <div class="logo-section d-flex align-items-center mb-2">
+          <img src="https://upload.wikimedia.org/wikipedia/en/thumb/6/69/IIT_Madras_Logo.svg/1200px-IIT_Madras_Logo.svg.png"
+               alt="IITM Logo"
+               height="50"
+               width="50"
+               class="me-2" />
+          <div class="sidebar-title">
+            <div class="iitm">IIT Madras</div>
+            <div class="portal">Academic Services Unit</div>
+          </div>
+        </div>
+        <hr class="sidebar-divider w-100" />
+        <div class="sidebar-body">
+          <ul class="nav flex-column list-unstyled">
+            {% for menu in menus %}
+              <li class="my-1 position-relative">
+                {# Determine if menu has children #}
+                {% if menu.get_children %}
+                  <a class="sidebar-nav-item dropdown-toggle"
+                     data-bs-toggle="collapse"
+                     href="#menu{{ menu.id }}"
+                     role="button"
+                     aria-expanded="false"
+                     aria-controls="menu{{ menu.id }}">
+                    {% if menu.icon %}
+                      <i class="{{ menu.icon }} fa-fw"></i>
+                    {% else %}
+                      <i class="fas fa-circle fa-fw"></i>
+                    {% endif %}
+                    <span>{{ menu.name }}</span>
+                  </a>
+                  <div class="collapse" id="menu{{ menu.id }}">
+                    <ul class="dropdown-menu-custom">
+                      {% for child in menu.get_children %}
+                        <li>
+                          <a href="{{ child.resolved_url }}"
+                             {% if child.menu_type == 'EXTERNAL' %}target="_blank"{% endif %}>
+                            {% if child.icon %}
+                              <i class="{{ child.icon }} fa-fw"></i>
+                            {% else %}
+                              <i class="fas fa-circle fa-fw"></i>
+                            {% endif %}
+                            {{ child.name }}
+                          </a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% else %}
+                  <a class="sidebar-nav-item"
+                     href="{{ menu.resolved_url }}"
+                     {% if menu.menu_type == 'EXTERNAL' %}target="_blank"{% endif %}>
+                    {% if menu.icon %}
+                      <i class="{{ menu.icon }} fa-fw"></i>
+                    {% else %}
+                      <i class="fas fa-circle fa-fw"></i>
+                    {% endif %}
+                    <span>{{ menu.name }}</span>
+                  </a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="sidebar-footer">
+          <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i id="toggle-icon" class="fas fa-arrow-left"></i>
+          </button>
+        </div>
+      </div>
+      <!-- /Sidebar -->
+      <!-- Floating submenu -->
+      <div class="floating-submenu shadow-sm rounded" id="floatingMenu">
+        <ul class="list-unstyled m-0 p-2">
+        </ul>
+      </div>
+      <main class="content flex-grow-1 ms-3">
+        <div class="content-wrapper">
+          <div class="profile-header d-flex justify-content-end align-items-center mb-3"
+               style="color: var(--bs-secondary)">
+            {% if user.is_authenticated %}
+              <div class="dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center"
+                   href="#"
+                   id="profileDropdown"
+                   role="button"
+                   data-bs-toggle="dropdown"
+                   aria-expanded="false">
+                  <img src="{% static 'images/default.png' %}"
+                       class="rounded-circle"
+                       width="40"
+                       height="40"
+                       alt="Profile" />
+                  <span class="ms-2">
+                    {{ user.username }}
+                    <small>({{ request.session.current_role }})</small>
+                  </span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow"
+                    style="background-color: var(--bs-secondary)"
+                    aria-labelledby="profileDropdown">
+                  <li class="dropdown-header">
+                    Signed in as <strong>{{ request.session.username }}</strong>
+                    {{ request.session.current_role }}
+                  </li>
+                  <li>
+                    <hr class="dropdown-divider" />
+                  </li>
+                  {% if request.session.roles|length > 1 %}
+                    <li class="dropdown-header">Switch Role</li>
+                    {% for role in request.session.roles %}
+                      {% if role != request.session.current_role %}
+                        <li>
+                          <form method="post" action="{% url 'switch_role' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="role" value="{{ role }}" />
+                            <button type="submit" class="dropdown-item">{{ role }}</button>
+                          </form>
+                        </li>
+                      {% endif %}
+                    {% endfor %}
+                    <li>
+                      <hr class="dropdown-divider" />
+                    </li>
+                  {% endif %}
+                  <li>
+                    <form method="post" action="{% url 'logout_user' %}">
+                      {% csrf_token %}
+                      <button type="submit" class="dropdown-item text-danger">Sign Out</button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            {% else %}
+              <!-- User not logged in -->
+              <div class="profile-info d-flex align-items-center gap-2">
+                <a href="{% url 'login_user' %}"
+                   class="btn btn-md"
+                   style="background-color: var(--bs-secondary);
+                          color: var(--bs-primary)">
+                  <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+              </div>
+            {% endif %}
+          </div>
+          <div class="card shadow-sm border-0 rounded-3 p-4 bg-white">
+            {% include "messages.html" %}
+            {% block content %}
+            {% endblock content %}
+          </div>
+        </div>
+      </main>
+    </div>
+    <footer class="footer text-center">
+      <span>IIT Madras</span> |
+      <span>For queries write to <a href="mailto:support@iitm.ac.in" class="text-decoration-none">support@iitm.ac.in</a></span> |
+      <a href="#" class="text-decoration-none">Privacy Policy</a> |
+      <a href="#" class="text-decoration-none">Terms and Conditions</a>
+    </footer>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/project.js' %}"> </script>
+  </body>
+</html>

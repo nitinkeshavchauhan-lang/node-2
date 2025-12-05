@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+  <link rel="stylesheet" href="{% static 'styles/style.css' %}" />
+  <div class="card-header">
+    <h2 class="card-title">📂 Bulk Excel Import</h2>
+    <span class="card-meta">Upload .xlsx file</span>
+  </div>
+  {% if messages %}
+    {% for message in messages %}
+      <div class="custom-alert {{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="import-form">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="file">Upload Excel (.xlsx with required sheets):</label>
+      <input type="file" name="file" id="file" accept=".xlsx" required />
+    </div>
+    <button type="submit" class="btn-primary">⬆️ Upload All Data</button>
+  </form>
+  <div class="download-section">
+    <a href="{% static 'files/curriculum_upload_template.xlsx' %}"
+       class="btn-secondary"
+       download>📑 Download Template</a>
+    <a href="{% static 'files/sample_data.xlsx' %}"
+       class="btn-secondary"
+       download>📊 Sample Data</a>
+  </div>
+{% endblock content %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="container mt-4">
+    <h2>Bulk Excel Import (Classroom)</h2>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %}"
+             role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="file">Upload Excel (.xlsx with required sheets):</label>
+        <input type="file" name="file" class="form-control" accept=".xlsx" required />
+      </div>
+      <button type="submit" class="btn btn-success mt-4">Upload All Data</button>
+    </form>
+    <!-- {% load static %}
+    <a href="{% static '/files/classroom_upload_template.xlsx' %}" class="btn btn-primary mt-3" download>Download Template</a>
+    <a href="{% static '/files/classroom_sample_data.xlsx' %}" class="btn btn-primary mt-3" download>Sample Data</a> -->
+  </div>
+{% endblock content %}

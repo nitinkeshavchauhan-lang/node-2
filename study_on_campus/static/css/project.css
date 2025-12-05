@@ -1,0 +1,25 @@
+/* These styles are generated from project.scss. */
+
+.alert-debug {
+  color: black;
+  background-color: white;
+  border-color: #d6e9c6;
+}
+
+.alert-error {
+  color: #b94a48;
+  background-color: #f2dede;
+  border-color: #eed3d7;
+}
+
+.login-container-height {
+  min-height: 90vh;
+}
+.left-column-bg {
+  background-color: #4a6480;
+  color: white;
+}
+.left-column-bg h5,
+.left-column-bg p {
+  color: white;
+}

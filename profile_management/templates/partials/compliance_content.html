@@ -1,0 +1,67 @@
+<h6>Student: {{ compliance.roll_number }} | Program: {{ compliance.program }} | Branch: {{ compliance.branch }}</h6>
+<p>Curriculum: {{ compliance.curriculum }}</p>
+{{ compliance.curriculum. }}
+<p>
+  Total Required Credits: <strong>{{ compliance.curriculum.total_credit_requirements }}</strong> | Total Earned Credits: <strong>{{ compliance.total_earned_credits }}</strong>
+</p>
+<hr />
+<!-- Toggle Flowchart -->
+<button class="btn btn-sm btn-info mb-3"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#flowchartDiv"
+        aria-expanded="false"
+        aria-controls="flowchartDiv">Show/Hide Credit Flowchart</button>
+<div class="collapse mb-3" id="flowchartDiv">
+  <div class="card card-body">
+    <canvas id="complianceChart" height="250"></canvas>
+  </div>
+</div>
+<h5>Category-wise Analysis</h5>
+<table class="table table-sm table-bordered">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Overall Required Credits</th>
+      <th>Required Credit (Upto {{ compliance.current_semester }} )</th>
+      <th>Completed Credits</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in compliance.category_analysis %}
+      <tr>
+        <td class="category-name">{{ item.category.category_name }}</td>
+        <td class="required-credits">{{ item.required_credits }}</td>
+        <td class="required-credits-upto-sem">{{ item.required_credits_upto_sem }}</td>
+        <td class="earned-credits">{{ item.earned_credits }}</td>
+        <td>
+          {% if item.earned_credits >= item.required_credits_upto_sem %}
+            <span class="badge bg-success">OK</span>
+          {% else %}
+            <span class="badge bg-danger">Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<h5 class="mt-4">Semester-wise Summary</h5>
+<table class="table table-sm table-bordered">
+  <thead>
+    <tr>
+      <th>Semester</th>
+      <th>Total Credits</th>
+      <th>CGPA</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for sem in compliance.semester_analysis %}
+      <tr>
+        <td>{{ sem.semester|default:"-" }}</td>
+        <td>{{ sem.total_credits }}</td>
+        <td>{{ sem.cgpa|default:"-" }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

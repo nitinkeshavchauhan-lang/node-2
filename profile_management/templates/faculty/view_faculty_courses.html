@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+{% load template_filters %}
+
+{% block content %}
+  <style>
+    .custom-table-header {
+      background-color: var(--bs-secondary) !important;
+      color: #000 !important;
+    }
+
+    .fa-info-circle {
+      cursor: pointer;
+    }
+
+    .table td,
+    .table th {
+      border: none !important;
+    }
+
+    .table thead th {
+      background-color: var(--bs-secondary) !important;
+      color: var(--bs-primary) !important;
+      border: none !important;
+    }
+
+    .custom-btn {
+      background-color: var(--bs-secondary) !important;
+      color: var(--bs-primary) !important;
+    }
+
+    .table tbody td {
+      color: var(--bs-primary)
+    }
+  </style>
+  <div class="container mt-4">
+    <!-- Filter Form -->
+    <form method="get" class="d-flex align-items-center mb-3">
+      <div class="me-2">{{ form.as_p }}</div>
+      <button type="submit" class="btn custom-btn">Filter</button>
+    </form>
+    {% if courses %}
+      <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">My Courses</h5>
+          {% if period %}<span class="text-muted">{{ period.period_name }}</span>{% endif %}
+        </div>
+        <div class="card-body table-responsive">
+          <table class="table align-middle">
+            <thead class="custom-table-header">
+              <tr>
+                <th>
+                  Course No
+                  <div class="dropdown d-inline ms-1">
+                    <a class="dropdown-toggle text-decoration-none"
+                       href="#"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                      <i class="fas fa-sort"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li>
+                        <a class="dropdown-item"
+                           href="?{{ request.GET.urlencode|cut:'sort=' }}&sort=course_number">Ascending</a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item"
+                           href="?{{ request.GET.urlencode|cut:'sort=' }}&sort=-course_number">Descending</a>
+                      </li>
+                    </ul>
+                  </div>
+                </th>
+                <th>
+                  Course Name
+                  <div class="dropdown d-inline ms-1">
+                    <a class="dropdown-toggle text-decoration-none"
+                       href="#"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                      <i class="fas fa-sort"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                      <li>
+                        <a class="dropdown-item"
+                           href="?{{ request.GET.urlencode|cut:'sort=' }}&sort=course_name">Ascending</a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item"
+                           href="?{{ request.GET.urlencode|cut:'sort=' }}&sort=-course_name">Descending</a>
+                      </li>
+                    </ul>
+                  </div>
+                </th>
+                <th>Slot</th>
+                <th>Classroom</th>
+                <th>Registered Students</th>
+                <th>Period</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in courses %}
+                <tr>
+                  <td>{{ entry.course_number.course_number }}</td>
+                  <td>
+                    <span role="button"
+                          data-bs-toggle="modal"
+                          data-bs-target="#courseModal{{ forloop.counter }}"
+                          style="cursor: pointer;
+                                 text-decoration: none;
+                                 color: var(--bs-primary)">{{ entry.course_number.course_name }}</span>
+                  </td>
+                  <td>{{ entry.slot.slot_name }}</td>
+                  <td>
+                    <span role="button"
+                          data-bs-toggle="modal"
+                          data-bs-target="#roomModal{{ forloop.counter }}"
+                          style="cursor: pointer;
+                                 text-decoration: none;
+                                 color: var(--bs-primary)">{{ entry.classroom.room_name }}</span>
+                  </td>
+                  <td>
+                    {% if entry.student_count > 0 %}
+                      <a href="#"
+                         data-bs-toggle="modal"
+                         data-bs-target="#studentModal{{ forloop.counter }}">{{ entry.student_count }}</a>
+                    {% else %}
+                      <span class="text-muted">0</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if entry.period %}
+                      {{ entry.period.period_name }}
+                    {% elif period %}
+                      {{ period.period_name }}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Modals placed outside the table -->
+      {% for entry in courses %}
+        <!-- Classroom Modal -->
+        <div class="modal fade" id="roomModal{{ forloop.counter }}" tabindex="-1">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow-lg" style="color:var(--bs-primary)">
+              <div class="modal-header justify-content-center"
+                   style="background-color: #e5c89c">
+                <h5 class="modal-title fw-bold text-uppercase text-dark">Classroom Details</h5>
+                <button type="button"
+                        class="btn-close position-absolute end-0 me-3"
+                        data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body text-start p-4">
+                <div class="d-flex gap-3 mb-4 justify-content-center">
+                  {% if entry.classroom.building.image %}
+                    <img src="{{ entry.classroom.building.image.url }}"
+                         alt="{{ entry.classroom.building.name }}"
+                         class="border"
+                         width="150px"
+                         height="150px"
+                         style="object-fit: cover" />
+                  {% else %}
+                    <div class="border bg-light" style="width: 150px; height: 150px;"></div>
+                  {% endif %}
+                </div>
+                <p class="mb-2">
+                  <strong>Room:</strong> <span class="fw-bold">{{ entry.classroom.room_name }}</span>
+                  <span class="badge bg-secondary">{{ entry.classroom.room_type }}</span>
+                </p>
+                <p class="mb-1">
+                  <strong>Building:</strong> {{ entry.classroom.building.name }}
+                </p>
+                <p class="mb-1">
+                  <strong>Floor:</strong> {{ entry.classroom.floor }}
+                </p>
+                <p class="mb-1">
+                  <strong>Department:</strong> {{ entry.classroom.department.department_name|default:"Common Room" }}
+                </p>
+                <div class="mb-3">
+                  <p class="mb-1">
+                    <strong>Facilities:</strong>
+                  </p>
+                  <ul class="mb-0 ps-3">
+                    {% for cf in entry.classroom.classroom_facilities.all %}
+                      <li>
+                        {% if cf.status == "WORKING" %}
+                          ✅
+                        {% elif cf.status == "NOT_WORKING" %}
+                          ⚠️
+                        {% elif cf.status == "UNDER_MAINTENANCE" %}
+                          🔧
+                        {% else %}
+                          ○
+                        {% endif %}
+                        {{ cf.facility.name }}
+                      </li>
+                    {% empty %}
+                      <li>No facilities</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+                <p class="mb-0">
+                  <strong>Seating Capacity:</strong> {{ entry.classroom.seating_capacity }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Course Modal -->
+        <div class="modal fade"
+             id="courseModal{{ forloop.counter }}"
+             tabindex="-1"
+             aria-hidden="true">
+          <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content shadow-lg">
+              <div class="modal-header d-flex justify-content-center"
+                   style="background-color: #e5c89c;
+                          color: var(--bs-primary)">
+                <h5 class="modal-title fw-bold text-uppercase">My Course Details</h5>
+                <button type="button"
+                        class="btn-close position-absolute end-0 me-3"
+                        data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body bg-white">
+                <div class="container py-4 px-4">
+                  <div class="row g-4 justify-content-center">
+                    <div class="col-md-8" style="color: var(--bs-primary);">
+                      <h4 class="fw-bold">{{ entry.course_number.course_number }}</h4>
+                      <h5 class="fw-semibold text-secondary mb-3">{{ entry.course_number.course_name }}</h5>
+                      <p class="text-muted small mb-3">
+                        Department: <span class="fw-semibold" style="color: var(--bs-primary);">{{ entry.slot_book.department.department_name }}</span>
+                      </p>
+                      <div class="mb-3">
+                        <span class="badge rounded-pill px-3 py-2 me-1"
+                              style="background-color: #e5c89c;
+                                     color: var(--bs-primary)">{{ entry.course_number.course_type.type_name }}</span>
+                        <span class="badge rounded-pill px-3 py-2 me-1"
+                              style="background-color: #e5c89c;
+                                     color: var(--bs-primary)">{{ entry.category.category_name }}</span>
+                        {% if entry.course_number.is_pass_or_fail_course %}
+                          <span class="badge rounded-pill px-3 py-2"
+                                style="background-color: #e5c89c;
+                                       color: var(--bs-primary)">Pass / Fail Course</span>
+                        {% endif %}
+                      </div>
+                      <p class="mb-1">
+                        <strong>Credits:</strong> {{ entry.course_number.total_credits }}
+                      </p>
+                      <p class="small text-muted mb-3">
+                        (Lab: {{ entry.course_number.lab }} | Theory: {{ entry.course_number.theory }} | Practical: {{ entry.course_number.practical }} | Extended Tutorial: {{ entry.course_number.extended_tutorial }})
+                      </p>
+                      <p class="mb-3">
+                        <strong>Total hours per week:</strong> {{ entry.course_number.outside_class_hours }}
+                      </p>
+                      <div class="p-3 rounded text-start">
+                        <p class="mb-2">
+                          <strong>Prerequisite Courses:</strong>
+                          {% if entry.course_number.hard_prerequisites or entry.course_number.soft_prerequisites %}
+                            {{ entry.course_number.hard_prerequisites|flatten_requisites }} {{ entry.course_number.soft_prerequisites|flatten_requisites }}
+                          {% else %}
+                            None
+                          {% endif %}
+                        </p>
+                        <p class="mb-2">
+                          <strong>Co-requisite Courses:</strong>
+                          {% if entry.course_number.corequisites %}
+                            {{ entry.course_number.corequisites|flatten_requisites }}
+                          {% else %}
+                            None
+                          {% endif %}
+                        </p>
+                        <p class="mb-0">
+                          <strong>Course Equivalence:</strong>
+                          {% if entry.course_number.equivalence %}
+                            {{ entry.course_number.equivalence|flatten_equivalence }}
+                          {% else %}
+                            None
+                          {% endif %}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="card shadow-sm border-1">
+                        <div class="card-header fw-bold text-dark"
+                             style="background-color: var(--bs-secondary);
+                                    color:var(--bs-primary)">{{ entry.slot_book.period.period_name }}</div>
+                        <div class="card-body text-start" style="color:var(--bs-primary)">
+                          <p class="mb-1">
+                            <strong>Slot:</strong> {{ entry.slot }}
+                          </p>
+                          <p class="mb-1">
+                            <strong>Addl. Slot:</strong> {{ entry.additional_slot|default:"-" }}
+                          </p>
+                          <p class="mb-1">
+                            <strong>Room No.:</strong> {{ entry.classroom.room_name }}
+                          </p>
+                          <p class="mb-1">
+                            <strong>Instructors:</strong> {{ entry.faculty.user.first_name }}
+                          </p>
+                          <p class="mb-1">
+                            <strong>Co-Faculty:</strong>
+                            {% for co in entry.co_faculties.all %}
+                              {{ co.user.first_name }}
+                              {% if not forloop.last %},{% endif %}
+                            {% empty %}-
+                            {% endfor %}
+                          </p>
+                          <p class="mb-1">
+                            <strong>CC Chair:</strong> {{ entry.cc_chair.user.first_name }}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-3">
+                    <h5 class="fw-bold" style="color:var(--bs-primary)">Description</h5>
+                    <p class="text-muted text-justify">
+                      {{ entry.course_number.course_description|default:"No description available." }}
+                    </p>
+                  </div>
+                  <div class="mt-4">
+                    <h5 class="fw-bold" style="color:var(--bs-primary)">Course Content</h5>
+                    <p class="text-muted text-justify">{{ entry.course_number.course_content|default:"Content not available." }}</p>
+                  </div>
+                  <div class="mt-4">
+                    <h5 class="fw-bold" style="color:var(--bs-primary)">Textbooks</h5>
+                    <p class="text-muted text-justify">{{ entry.course_number.text_books|default:"Text Books not available" }}</p>
+                  </div>
+                  <div class="mt-4">
+                    <h5 class="fw-bold" style="color:var(--bs-primary)">Reference Books</h5>
+                    <p class="text-muted text-justify">
+                      {{ entry.course_number.reference_books|default:"Reference Books not available" }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Student Modal -->
+        <div class="modal fade"
+             id="studentModal{{ forloop.counter }}"
+             tabindex="-1"
+             aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content shadow">
+              <div class="modal-header"
+                   style="background-color: var(--bs-secondary);
+                          color: var(--bs-primary)">
+                <h5 class="modal-title fw-bold">Registered Students</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                {% if entry.student_count > 0 %}
+                  <div id="student-table-{{ entry.id }}">{% include "partials/student_table.html" with slotbook_entry=entry %}</div>
+                {% else %}
+                  <p class="text-muted mb-0">No students registered.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted">No courses assigned for this period.</p>
+    {% endif %}
+  </div>
+  <script>
+    document.addEventListener("click", function(e) {
+      const link = e.target.closest(".student-pagination a");
+      if (!link) return; // not a pagination link
+      e.preventDefault();
+
+      const url = link.getAttribute("href");
+      const parentUl = link.closest(".student-pagination");
+      const entryId = parentUl.getAttribute("data-entry-id");
+      const periodId = parentUl.getAttribute("data-period-id");
+      console.log(entryId, periodId);
+      const tableDiv = document.getElementById(`student-table-${entryId}`);
+
+      fetch(url + "&entry_id=" + entryId + "&period_id=" + periodId, {
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "Cache-Control": "no-cache"
+          }
+        })
+        .then(response => response.text())
+        .then(html => {
+          tableDiv.innerHTML = html;
+        })
+        .catch(err => console.error("Pagination load error:", err));
+    });
+  </script>
+{% endblock content %}

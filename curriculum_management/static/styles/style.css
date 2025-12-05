@@ -1,0 +1,165 @@
+.import-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: bold;
+  color: #212f3c;
+  margin-bottom: 10px;
+}
+
+.import-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.form-group input[type="file"] {
+  padding: 10px;
+  border-radius: 8px;
+  border: 2px solid #d7e5e1;
+  background: #f9f9f9;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.form-group input[type="file"]:hover {
+  border-color: #1976d2;
+}
+
+.btn-primary {
+  background-color: #1976d2;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  transition: background 0.3s ease;
+  align-self: flex-start;
+}
+
+.btn-primary:hover {
+  background-color: #145ca3;
+}
+
+.btn-secondary {
+  background-color: #d7e5e1;
+  color: #212f3c;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background-color: #b9d1cb;
+}
+
+.download-section {
+  display: flex;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+/* Alerts styled to match theme */
+.custom-alert {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.custom-alert.info {
+  background: #e9f4ff;
+  color: #1976d2;
+}
+
+.custom-alert.success {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.custom-alert.error {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.custom-alert.warning {
+  background: #fff8e1;
+  color: #f9a825;
+}
+/* Card styling for bulk upload */
+/* Main card */
+.bulk-card {
+  background: #ffffff;
+  border-radius: 10px;
+  max-width: 100%;
+  margin: 30px 20px;
+  overflow: hidden; /* keeps rounded corners clean */
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  min-height: 300px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Header like IITM cards */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1c2a39;
+}
+
+.card-meta {
+  font-size: 14px;
+  font-weight: 500;
+  color: #5f6d7a;
+}
+
+/* Card body */
+.bulk-card .import-form,
+.bulk-card .download-section,
+.bulk-card .custom-alert {
+  padding: 20px 24px;
+}
+
+/* Keep sections spaced inside */
+.bulk-card .import-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bulk-card .download-section {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+  padding-top: 0;
+}

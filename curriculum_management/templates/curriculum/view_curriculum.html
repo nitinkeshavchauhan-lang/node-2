@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% load template_filters %}
+
+{% block content %}
+  <style>
+    .accordion-button {
+      background-color: white !important;
+      color: var(--bs-primary);
+    }
+
+    .accordion-button:hover {
+      background-color: var(--bs-secondary) !important;
+      outline: var(--bs-primary);
+    }
+
+    .custom-table thead th {
+      background-color: var(--bs-secondary) !important;
+      color: var(--bs-primary) !important;
+    }
+
+    .text-danger.fw-bold {
+      animation: blinkRed 1.2s infinite;
+    }
+
+    @keyframes blinkRed {
+      50% {
+        color: #ff4d4d;
+      }
+    }
+  </style>
+  <div class="container my-4">
+    <h2 class="mb-4">Select Curriculum</h2>
+    <!-- Curriculum Dropdown -->
+    <form method="get" class="mb-4" id="curriculumForm">
+      <div class="row g-3 align-items-center">
+        <div class="col-auto">
+          <label for="curriculum_id" class="col-form-label">Curriculum:</label>
+        </div>
+        <div class="col-auto">
+          <select name="curriculum_id"
+                  id="curriculum_id"
+                  class="form-select"
+                  onchange="document.getElementById('curriculumForm').submit()">
+            <option value="">-- Choose Curriculum --</option>
+            {% for curriculum in curricula %}
+              <option value="{{ curriculum.curriculum.id }}"
+                      {% if curriculum.curriculum.id|stringformat:"s" == request.GET.curriculum_id %}selected{% endif %}>
+                {{ curriculum }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if selected_curriculum %}
+          <div class="col-auto form-check form-switch">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="complianceMode"
+                   name="compliance_mode"
+                   value="true"
+                   {% if compliance_mode %}checked{% endif %} />
+            <label class="form-check-label" for="complianceMode">View Compliance</label>
+          </div>
+        {% endif %}
+      </div>
+    </form>
+    {% if selected_curriculum %}
+      <div class="accordion" id="curriculumAccordion">
+        <!-- Overall Credit Distribution -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingOverallCredit">
+            <button class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseOverallCredit"
+                    aria-expanded="true"
+                    aria-controls="collapseOverallCredit">Overall Credit Distribution</button>
+          </h2>
+          <div id="collapseOverallCredit"
+               class="accordion-collapse collapse"
+               aria-labelledby="headingOverallCredit"
+               data-bs-parent="#curriculumAccordion">
+            <div class="accordion-body">
+              <h5 class="mb-3">
+                Overall Credit Distribution for <span class="text-primary">{{ selected_curriculum }}</span>
+              </h5>
+              <div class="table-responsive mb-4">
+                <table class="table table-bordered custom-table">
+                  <thead class="custom-table-header">
+                    <tr>
+                      <th>Category</th>
+                      <th>Credits Required</th>
+                      {% if compliance_mode %}
+                        <th>Credits Required (Upto {{ compliance.current_semester }})</th>
+                        <th>Earned Credits</th>
+                      {% endif %}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% if compliance_mode %}
+                      {% for item in compliance.category_analysis %}
+                        <tr>
+                          <td>{{ item.category.category_name }}</td>
+                          <td>{{ item.required_credits }}</td>
+                          <td>{{ item.required_credits_upto_sem }}</td>
+                          <td>{{ item.earned_credits }}</td>
+                        </tr>
+                      {% endfor %}
+                    {% else %}
+                      {% for dist in overall_credit_info %}
+                        <tr>
+                          <td>{{ dist.category.category_name }}</td>
+                          <td>{{ dist.minimum_credits_required }}</td>
+                        </tr>
+                      {% endfor %}
+                    {% endif %}
+                    <tr class="table-light fw-bold">
+                      <td>Total</td>
+                      <td>{{ selected_curriculum.curriculum.total_credit_requirements }}</td>
+                      {% if compliance_mode %}
+                        <td>{{ compliance.total_required_credits_upto_sem }}</td>
+                        <td>{{ compliance.total_earned_credits }}</td>
+                      {% endif %}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              {% if selected_curriculum.curriculum.remark %}
+                <div class="accordion" id="remarkAccordion">
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingRemark">
+                      <button class="accordion-button collapsed"
+                              type="button"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapseRemark"
+                              aria-expanded="false"
+                              aria-controls="collapseRemark">Remark</button>
+                    </h2>
+                    <div id="collapseRemark"
+                         class="accordion-collapse collapse"
+                         aria-labelledby="headingRemark"
+                         data-bs-parent="#remarkAccordion">
+                      <div class="accordion-body">{{ selected_curriculum.curriculum.remark }}</div>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <!-- Semester Credit Distribution -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingCredit">
+            <button class="accordion-button collapsed"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#collapseCredit"
+                    aria-expanded="false"
+                    aria-controls="collapseCredit">Semester-wise Credit Distribution</button>
+          </h2>
+          <div id="collapseCredit"
+               class="accordion-collapse collapse"
+               aria-labelledby="headingCredit"
+               data-bs-parent="#curriculumAccordion">
+            <div class="accordion-body">
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover custom-table">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>Semester</th>
+                      {% for category in category_list %}<th>{{ category.category_name }}</th>{% endfor %}
+                      <th>Recommended Electives</th>
+                      <th>Suggested Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for semester, category_map in semester_credit_map.items %}
+                      <tr>
+                        <td>{{ semester }}</td>
+                        {% for category in category_list %}
+                          <td>
+                            {% if compliance_mode %}
+                              {% get_semester_category_credits_from_compliance compliance semester category as earned_credits %}
+                              {% with required_credits=category_map|get_item:category|default:"0" %}
+                                {% if earned_credits|add:"+3" < required_credits %}
+                                  <span class="text-danger fw-bold">{{ earned_credits }}/{{ required_credits }}</span>
+                                {% else %}
+                                  <span class="text-success">{{ earned_credits }}/{{ required_credits }}</span>
+                                {% endif %}
+                              {% endwith %}
+                            {% else %}
+                              {{ category_map|get_item:category|default:"0" }}
+                            {% endif %}
+                          </td>
+                        {% endfor %}
+                        <td>{{ category_map|get_item:"recommendation"|default:"" }}</td>
+                        <td>
+                          {% if compliance_mode %}
+                            {{ compliance|get_semester_credits_from_compliance:semester|default:"0" }}/{{ category_map|get_item:"total"|default:"0" }}
+                          {% else %}
+                            {{ category_map|get_item:"total"|default:"0" }}
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                    <tr class="table-light fw-bold">
+                      <td>Total</td>
+                      {% for category in category_list %}
+                        <td>
+                          {% if compliance_mode %}
+                            {{ compliance|get_category_credits_from_compliance:category|default:"0" }} /
+                            {{ overall_credit_info|get_category_object_item:category|default:"0" }}
+                          {% else %}
+                            {{ overall_credit_info|get_category_object_item:category|default:"0" }}
+                          {% endif %}
+                        </td>
+                      {% endfor %}
+                      <td></td>
+                      <td>
+                        {% if compliance_mode %}
+                          {{ compliance|get_item:"total_earned_credits"|default:"0" }} /
+                          {{ selected_curriculum.curriculum.total_credit_requirements }}
+                        {% else %}
+                          {{ selected_curriculum.curriculum.total_credit_requirements }}
+                        {% endif %}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Course Mapping Accordion -->
+        {% if has_course_mappings %}
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingCourse">
+              <button class="accordion-button collapsed"
+                      type="button"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#collapseCourse"
+                      aria-expanded="false"
+                      aria-controls="collapseCourse">Semester-wise Course Mapping</button>
+            </h2>
+            <div id="collapseCourse"
+                 class="accordion-collapse collapse"
+                 aria-labelledby="headingCourse"
+                 data-bs-parent="#curriculumAccordion">
+              <div class="accordion-body">
+                <div class="accordion" id="semesterCourseAccordion">
+                  {% for semester, sem_data in semester_credit_map.items %}
+                    <div class="accordion-item">
+                      <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                        <button class="accordion-button collapsed"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#collapse{{ forloop.counter }}"
+                                aria-expanded="false"
+                                aria-controls="collapse{{ forloop.counter }}">{{ semester }}</button>
+                      </h2>
+                      <div id="collapse{{ forloop.counter }}"
+                           class="accordion-collapse collapse"
+                           aria-labelledby="heading{{ forloop.counter }}"
+                           data-bs-parent="#semesterCourseAccordion">
+                        <div class="accordion-body">
+                          {% if sem_data.courses %}
+                            <div class="table-responsive mb-4">
+                              <table class="table table-bordered table-hover custom-table">
+                                <thead class="table-dark">
+                                  <tr>
+                                    <th>Course Code</th>
+                                    <th>Course Name</th>
+                                    <th>Course Type</th>
+                                    <th>Category</th>
+                                    <th>Credits</th>
+                                    {% if compliance_mode %}<th>Completed</th>{% endif %}
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {% for mapping in sem_data.courses %}
+                                    <tr>
+                                      <td>{{ mapping.course.course_number }}</td>
+                                      <td>{{ mapping.course.course_name }}</td>
+                                      <td>{{ mapping.course.course_type.type_name }}</td>
+                                      <td>{{ mapping.mapping.semester.category_credit_distribution.category.category_name }}</td>
+                                      <td>{{ mapping.course.total_credits }}</td>
+                                      {% if compliance_mode %}
+                                        <td class="text-center">
+                                          {% get_course_compliance compliance semester mapping.course.course_number as is_done %}
+                                          {% if is_done %}
+                                            ✅
+                                          {% else %}
+                                            ❌
+                                          {% endif %}
+                                        </td>
+                                      {% endif %}
+                                    </tr>
+                                  {% endfor %}
+                                </tbody>
+                              </table>
+                            </div>
+                          {% endif %}
+                          {% if sem_data.baskets %}
+                            <div class="table-responsive mb-4">
+                              <table class="table table-bordered table-hover custom-table">
+                                <thead class="table-dark">
+                                  <tr>
+                                    <th>Basket Name</th>
+                                    <th>Courses</th>
+                                    <th>Category</th>
+                                    <th>Credits</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {% for mapping in sem_data.baskets %}
+                                    <tr>
+                                      <td>{{ mapping.basket.basket_name }}</td>
+                                      <td>
+                                        <small class="text-muted">
+                                          {% get_courses_in_basket mapping.basket as basket_list %}
+                                          {{ basket_list }}
+                                        </small>
+                                      </td>
+                                      <td>{{ mapping.semester.category_credit_distribution.category.category_name }}</td>
+                                      <td>{{ mapping.minimum_credits_required }}</td>
+                                    </tr>
+                                  {% endfor %}
+                                </tbody>
+                              </table>
+                            </div>
+                          {% endif %}
+                          <p class="text-muted fst-italic">
+                            {% if sem_data.unmapped_credits > 0 %}There are {{ sem_data.unmapped_credits }} credits unmapped{% endif %}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const complianceCheckbox = document.getElementById("complianceMode");
+      const form = document.getElementById("curriculumForm");
+
+
+      if (complianceCheckbox) {
+        complianceCheckbox.addEventListener("change", () => {
+          form.submit();
+        });
+      }
+
+
+      const accordions = document.querySelectorAll(".accordion-button");
+      accordions.forEach(btn => {
+        btn.addEventListener("click", () => {
+          sessionStorage.setItem("openAccordion", btn.getAttribute("data-bs-target"));
+        });
+      });
+
+      const openAccordion = sessionStorage.getItem("openAccordion");
+      if (openAccordion) {
+        const collapseEl = document.querySelector(openAccordion);
+        if (collapseEl) {
+          const bsCollapse = new bootstrap.Collapse(collapseEl, {
+            toggle: true
+          });
+        }
+      }
+    });
+  </script>
+{% endblock content %}

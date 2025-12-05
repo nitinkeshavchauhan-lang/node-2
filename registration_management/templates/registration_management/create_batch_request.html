@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block content %}
+  <h2>Create Course Batch Request</h2>
+  <form method="post" id="batchForm">
+    {% csrf_token %}
+    {{ form|crispy }}
+    <button type="submit" class="btn btn-primary">Create Batch</button>
+  </form>
+  <script>
+    async function fetchOptions(url, targetSelect, placeholder) {
+      targetSelect.innerHTML = `<option>${placeholder}</option>`;
+      targetSelect.disabled = true;
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (data.results.length) {
+        targetSelect.innerHTML = '<option value="">-- Select --</option>';
+        data.results.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = item.name;
+          targetSelect.appendChild(opt);
+        });
+        targetSelect.disabled = false;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const periodSelect = document.getElementById("id_period");
+      const slotSelect = document.getElementById("id_slot");
+      const courseSelect = document.getElementById("id_course");
+      const facultySelect = document.getElementById("id_faculty");
+
+      periodSelect.addEventListener("change", () => {
+        const pid = periodSelect.value;
+        slotSelect.innerHTML = '<option>Loading slots...</option>';
+        courseSelect.innerHTML = '<option>-- Select Slot first --</option>';
+        facultySelect.innerHTML = '<option>-- Select Course first --</option>';
+        fetchOptions(`/services/registration/ajax/dependent-data/?type=slot&period_id=${pid}`, slotSelect, "No slots found");
+      });
+
+      slotSelect.addEventListener("change", () => {
+        const pid = periodSelect.value;
+        const sid = slotSelect.value;
+        courseSelect.innerHTML = '<option>Loading courses...</option>';
+        facultySelect.innerHTML = '<option>-- Select Course first --</option>';
+        fetchOptions(`/services/registration/ajax/dependent-data/?type=course&period_id=${pid}&slot_id=${sid}`, courseSelect, "No courses found");
+      });
+
+      courseSelect.addEventListener("change", () => {
+        const cid = courseSelect.value;
+        const pid = periodSelect.value;
+        const sid = slotSelect.value;
+        facultySelect.innerHTML = '<option>Loading faculties...</option>';
+        fetchOptions(`/services/registration/ajax/dependent-data/?type=faculty&course_id=${cid}&period_id=${pid}&slot_id=${sid}`, facultySelect, "No faculties found");
+      });
+    });
+  </script>
+{% endblock content %}
